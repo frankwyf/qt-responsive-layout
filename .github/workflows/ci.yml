@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            qt_version: '5.15.2'
+            qt_modules: ''
+          - os: ubuntu-22.04
+            qt_version: '6.5.3'
+            qt_modules: ''
+          - os: macos-13
+            qt_version: '5.15.2'
+            qt_modules: ''
+          - os: macos-13
+            qt_version: '6.5.3'
+            qt_modules: ''
+          - os: windows-2022
+            qt_version: '5.15.2'
+            qt_modules: ''
+          - os: windows-2022
+            qt_version: '6.5.3'
+            qt_modules: ''
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v3
+      with:
+        version: ${{ matrix.qt_version }}
+        modules: ${{ matrix.qt_modules }}
+        cache: true
+
+    - name: Configure CMake
+      run: cmake -B build -DBUILD_TESTS=ON -DBUILD_DEMO=ON
+
+    - name: Build
+      run: cmake --build build --config Release
+
+    - name: Run Tests
+      working-directory: build
+      run: ctest --config Release --output-on-failure
