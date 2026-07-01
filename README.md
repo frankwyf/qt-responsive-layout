@@ -59,6 +59,19 @@ cmake --build .
 ctest --output-on-failure
 ```
 
+#### Open with Visual Studio `.sln` (Windows)
+
+```powershell
+cmake --preset vs2022-x64
+start build/vs2022-x64/QtResponsiveLayout.sln
+```
+
+Or run:
+
+```powershell
+./open-sln.ps1
+```
+
 #### CMake Options
 
 | Option | Default | Description |
