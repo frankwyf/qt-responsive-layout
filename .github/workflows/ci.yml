@@ -66,8 +66,16 @@ jobs:
     - name: Build
       run: cmake --build build --config Release
 
-    - name: Run Tests
+    - name: Run Tests (Windows)
+      if: runner.os == 'Windows'
       working-directory: build
       env:
         QT_QPA_PLATFORM: offscreen
-      run: ctest --config Release --output-on-failure
+      run: ctest -C Release --output-on-failure
+
+    - name: Run Tests (Linux/macOS)
+      if: runner.os != 'Windows'
+      working-directory: build
+      env:
+        QT_QPA_PLATFORM: offscreen
+      run: ctest --output-on-failure
