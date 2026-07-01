@@ -43,6 +43,23 @@ jobs:
         modules: ${{ matrix.qt_modules }}
         cache: true
 
+    - name: Add Qt bin to PATH (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $qtDir = if ($env:Qt6_DIR) { $env:Qt6_DIR } elseif ($env:Qt5_DIR) { $env:Qt5_DIR } else { $null }
+
+        if ($qtDir) {
+          $qtPrefix = Split-Path (Split-Path (Split-Path $qtDir -Parent) -Parent) -Parent
+          $qtBin = Join-Path $qtPrefix "bin"
+        } elseif ($env:QTDIR) {
+          $qtBin = Join-Path $env:QTDIR "bin"
+        } else {
+          throw "Qt installation path not found in environment variables."
+        }
+
+        "$qtBin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
     - name: Configure CMake
       run: cmake -B build -DBUILD_TESTS=ON -DBUILD_DEMO=ON
 
@@ -51,4 +68,6 @@ jobs:
 
     - name: Run Tests
       working-directory: build
+      env:
+        QT_QPA_PLATFORM: offscreen
       run: ctest --config Release --output-on-failure

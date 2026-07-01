@@ -63,6 +63,9 @@ if(BUILD_TESTS)
     add_executable(test_breakpoint tests/test_breakpoint.cpp)
     target_link_libraries(test_breakpoint PRIVATE responsive_layout Qt${QT_VERSION_MAJOR}::Test)
     add_test(NAME BreakpointTests COMMAND test_breakpoint)
+
+    set_tests_properties(LayoutTests LabelTests BreakpointTests
+        PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
 install(TARGETS responsive_layout ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)
